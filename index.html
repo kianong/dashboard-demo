@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Restaurant Kian Ong — RestaurantWeb.my Dashboard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F5F2;--white:#FFFFFF;--dark:#181614;
+  --sidebar:#1E1A17;--sidebar-hover:rgba(255,255,255,0.07);
+  --accent:#9B6A2F;--accent-lt:#C4904A;--accent-dim:#F0E4D0;
+  --text:#2C2825;--muted:#7A736B;--border:#E5DDD5;
+  --green:#2DA44E;--green-bg:#E6F4EA;
+  --red:#D93025;--red-bg:#FDECEA;
+  --blue:#1A73E8;--blue-bg:#E8F0FE;
+  --wa:#25D366;--wa-bg:#DCF8C6;
+  --r:8px;--shadow:0 1px 4px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.05);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{width:220px;flex-shrink:0;background:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo{padding:1.2rem 1rem 0.8rem;border-bottom:1px solid rgba(255,255,255,0.07)}
+.sb-logo-name{font-size:1rem;font-weight:700;color:#F0EBE4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-logo-sub{font-size:0.7rem;color:#6B6158;margin-top:2px}
+.demo-badge{display:inline-block;background:var(--accent);color:#fff;font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:2px 6px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.sb-nav{padding:0.75rem 0;flex:1}
+.sb-section{font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#4A4540;padding:0.6rem 1rem 0.3rem}
+.sb-item{display:flex;align-items:center;gap:0.6rem;padding:0.55rem 1rem;cursor:pointer;color:#B0A498;font-size:0.875rem;transition:background 0.15s,color 0.15s;border-left:3px solid transparent}
+.sb-item:hover{background:var(--sidebar-hover);color:#F0EBE4}
+.sb-item.active{background:rgba(155,106,47,0.18);color:#D4A86A;border-left-color:var(--accent)}
+.sb-icon{font-size:1rem;width:20px;text-align:center}
+.sb-footer{padding:0.75rem 1rem;border-top:1px solid rgba(255,255,255,0.07);font-size:0.75rem;color:#4A4540}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;flex-shrink:0}
+.topbar-title{font-weight:600;font-size:0.95rem;flex:1}
+.topbar-btn{background:var(--accent);color:#fff;border:none;padding:0.45rem 1rem;border-radius:var(--r);font-size:0.8rem;font-weight:600;cursor:pointer;transition:background 0.15s}
+.topbar-btn:hover{background:var(--accent-lt)}
+.topbar-btn.outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.topbar-btn.outline:hover{background:var(--accent-dim)}
+#content{flex:1;overflow-y:auto;padding:1.5rem}
+
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;box-shadow:var(--shadow)}
+.card-title{font-size:0.75rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem}
+.card-value{font-size:1.9rem;font-weight:700;line-height:1.1}
+.card-sub{font-size:0.78rem;color:var(--muted);margin-top:0.3rem}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:0.875rem}
+th{text-align:left;font-size:0.72rem;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);padding:0.6rem 0.75rem;border-bottom:2px solid var(--border)}
+td{padding:0.65rem 0.75rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAF8}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.72rem;font-weight:600}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-yellow{background:#FEF7E0;color:#B35D00}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-grey{background:#F0EDEA;color:var(--muted)}
+
+/* SECTION HEADERS */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-header h2{font-size:1.1rem;font-weight:600}
+
+/* BUTTONS */
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:0.7rem 1.5rem;border-radius:var(--r);font-weight:600;font-size:0.9rem;cursor:pointer;transition:background 0.15s;width:100%}
+.btn-primary:hover{background:var(--accent-lt)}
+.btn-secondary{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:0.7rem 1.5rem;border-radius:var(--r);font-weight:600;font-size:0.9rem;cursor:pointer;width:100%}
+
+/* ── HOW IT WORKS ── */
+.hiw-row{display:flex;align-items:stretch;gap:0;margin-bottom:1.5rem}
+.hiw-step{flex:1;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1rem;text-align:center}
+.hiw-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 0.6rem}
+.hiw-icon{font-size:1.6rem;margin-bottom:0.4rem}
+.hiw-title{font-size:0.82rem;font-weight:700;margin-bottom:0.25rem}
+.hiw-desc{font-size:0.75rem;color:var(--muted);line-height:1.5}
+.hiw-arrow{display:flex;align-items:center;padding:0 0.5rem;color:var(--accent);font-size:1.4rem;flex-shrink:0}
+
+/* ── WA TEMPLATE PREVIEW ── */
+.wa-template-preview{background:#F7F5F2;border:1.5px dashed var(--border);border-radius:var(--r);padding:0.9rem 1rem;font-size:0.83rem;line-height:1.9;font-family:'Courier New',monospace}
+.wa-template-preview .field{color:var(--accent);font-weight:700}
+
+/* ── WHATSAPP PHONE ── */
+.wa-phone{background:#E5DDD5;border-radius:12px;overflow:hidden;width:100%;max-width:340px}
+.wa-phone-header{background:#128C7E;color:#fff;padding:0.6rem 0.9rem;font-size:0.82rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
+.wa-phone-header .avatar{width:28px;height:28px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0}
+.wa-msgs{padding:0.75rem;display:flex;flex-direction:column;gap:0.5rem;min-height:120px}
+.wa-msg{max-width:88%;padding:0.5rem 0.75rem 0.25rem;border-radius:8px;font-size:0.8rem;line-height:1.5}
+.wa-msg.out{background:#DCF8C6;align-self:flex-end;border-radius:8px 8px 0 8px}
+.wa-msg.in{background:#fff;align-self:flex-start;border-radius:8px 8px 8px 0}
+.wa-msg-time{font-size:0.62rem;color:#9DA3A8;text-align:right;margin-top:2px}
+.wa-template-badge{font-size:0.62rem;background:rgba(0,0,0,0.08);padding:2px 6px;border-radius:4px;color:#555;margin-top:4px;display:inline-block}
+.wa-typing{background:#fff;align-self:flex-start;border-radius:8px 8px 8px 0;padding:0.5rem 0.75rem;font-size:0.75rem;color:var(--muted);font-style:italic}
+
+/* ── SCENARIO LABELS ── */
+.scenario-label{font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:0.75rem}
+.scenario-ok{background:var(--green-bg);color:var(--green)}
+.scenario-alt{background:#FEF3E2;color:#B35D00}
+
+/* ── WHATSAPP AUTOMATIONS ── */
+.wa-flow{display:flex;flex-direction:column;gap:1.5rem;max-width:680px}
+.wa-trigger{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem}
+.wa-trigger-label{font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem}
+.wa-trigger-label::before{content:'';display:block;width:8px;height:8px;border-radius:50%}
+.trigger-booking::before{background:var(--blue)}
+.trigger-reminder::before{background:var(--accent)}
+.trigger-thankyou::before{background:var(--green)}
+.flow-arrow{text-align:center;color:var(--muted);font-size:1.2rem}
+
+/* ── CUSTOMERS ── */
+.customer-actions{display:flex;gap:0.75rem;margin-bottom:1rem}
+.search-input{flex:1;padding:0.55rem 0.75rem;border:1.5px solid var(--border);border-radius:6px;font-size:0.875rem;outline:none}
+.search-input:focus{border-color:var(--accent)}
+
+/* ── REPORTS ── */
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:0.5rem}
+.chart-bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.chart-bar{width:100%;background:var(--accent);border-radius:4px 4px 0 0;transition:opacity 0.15s;cursor:default;min-height:4px}
+.chart-bar:hover{opacity:0.8}
+.chart-bar.secondary{background:var(--border)}
+.chart-label{font-size:0.65rem;color:var(--muted)}
+.chart-val{font-size:0.7rem;font-weight:600}
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.75rem;margin-bottom:1.25rem}
+.metric-chip{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:0.9rem;text-align:center}
+.metric-chip .val{font-size:1.5rem;font-weight:700;color:var(--accent)}
+.metric-chip .lbl{font-size:0.72rem;color:var(--muted);margin-top:2px}
+.metric-chip .chg{font-size:0.72rem;font-weight:600;margin-top:4px}
+.chg-up{color:var(--green)}.chg-dn{color:var(--red)}
+
+/* ── MARK AS DINED ── */
+.mark-dined-btn{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:0.3rem 0.8rem;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.mark-dined-btn:hover{background:var(--accent);color:#fff}
+.mark-dined-btn.dined{background:var(--green-bg);color:var(--green);border-color:var(--green);cursor:default}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:3rem;color:var(--muted)}
+.empty-state .icon{font-size:2.5rem;margin-bottom:0.75rem}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-name">Restaurant Kian Ong <span class="demo-badge">DEMO</span></div>
+    <div class="sb-logo-sub">Powered by RestaurantWeb.my</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <div class="sb-item active" data-panel="dashboard"><span class="sb-icon">📊</span> Dashboard</div>
+    <div class="sb-section">Features</div>
+    <div class="sb-item" data-panel="bookings"><span class="sb-icon">📅</span> Bookings</div>
+    <div class="sb-item" data-panel="whatsapp"><span class="sb-icon">💬</span> WhatsApp Auto</div>
+    <div class="sb-item" data-panel="reviews"><span class="sb-icon">⭐</span> Review Requests</div>
+    <div class="sb-item" data-panel="customers"><span class="sb-icon">👥</span> Customers</div>
+    <div class="sb-item" data-panel="reports"><span class="sb-icon">📈</span> Monthly Report</div>
+  </nav>
+  <div class="sb-footer">© 2026 RestaurantWeb.my</div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <button class="topbar-btn outline" id="topbar-secondary" style="display:none"></button>
+    <button class="topbar-btn" id="topbar-action" style="display:none"></button>
+  </div>
+  <div id="content">
+
+    <!-- ═══════════════════════════════════════════════ DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stat-grid">
+        <div class="card"><div class="card-title">Bookings This Month</div><div class="card-value">38</div><div class="card-sub">↑ 12% vs last month</div></div>
+        <div class="card"><div class="card-title">Upcoming Today</div><div class="card-value">5</div><div class="card-sub">Next at 12:30pm</div></div>
+        <div class="card"><div class="card-title">WhatsApp Sent</div><div class="card-value">114</div><div class="card-sub">This month</div></div>
+        <div class="card"><div class="card-title">Total Customers</div><div class="card-value">241</div><div class="card-sub">+8 new this week</div></div>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="section-header" style="margin-bottom:1rem"><h2>Upcoming Bookings</h2></div>
+        <table>
+          <thead><tr><th>Time</th><th>Guest</th><th>Pax</th><th>Phone</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>12:00pm</td><td>Amirul Hakim</td><td>4</td><td>012-345 6789</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+            <tr><td>12:30pm</td><td>Sarah Tan</td><td>2</td><td>016-789 0123</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+            <tr><td>1:00pm</td><td>Raj Kumar</td><td>6</td><td>011-234 5678</td><td><span class="badge badge-yellow">Pending</span></td></tr>
+            <tr><td>7:00pm</td><td>Fatin Nadhira</td><td>3</td><td>013-456 7890</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+            <tr><td>7:30pm</td><td>Marcus Lim</td><td>5</td><td>017-890 1234</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent WhatsApp Activity</div>
+        <table>
+          <thead><tr><th>Time</th><th>Customer</th><th>Template</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>11:03am</td><td>Amirul Hakim</td><td>Booking Confirmation</td><td><span class="badge badge-green">Delivered</span></td></tr>
+            <tr><td>9:00pm (yesterday)</td><td>Sarah Tan</td><td>Thank-you + Review Link</td><td><span class="badge badge-green">Read</span></td></tr>
+            <tr><td>8:00pm (yesterday)</td><td>Raj Kumar</td><td>Thank-you + Review Link</td><td><span class="badge badge-green">Read</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ BOOKINGS -->
+    <div class="panel" id="panel-bookings">
+
+      <!-- Today's bookings -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="section-header" style="margin-bottom:1rem">
+          <h2>Today's Bookings — 28 May 2026</h2>
+          <span class="badge badge-green">5 confirmed</span>
+        </div>
+        <table>
+          <thead><tr><th>Time</th><th>Guest</th><th>Pax</th><th>Phone</th><th>Booked via</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>12:00pm</td><td>Amirul Hakim</td><td>4</td><td>012-345 6789</td><td>🟢 WhatsApp</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+            <tr><td>12:30pm</td><td>Sarah Tan</td><td>2</td><td>016-789 0123</td><td>🟢 WhatsApp</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+            <tr><td>1:00pm</td><td>Raj Kumar</td><td>6</td><td>011-234 5678</td><td>🟢 WhatsApp</td><td><span class="badge badge-yellow">Pending</span></td></tr>
+            <tr><td>7:00pm</td><td>Fatin Nadhira</td><td>3</td><td>013-456 7890</td><td>🟢 WhatsApp</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+            <tr><td>7:30pm</td><td>Marcus Lim</td><td>5</td><td>017-890 1234</td><td>🟢 WhatsApp</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- How it works -->
+      <div style="margin-bottom:1.5rem">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem">How WhatsApp Booking Works</div>
+        <div class="hiw-row">
+          <div class="hiw-step">
+            <div class="hiw-num">1</div>
+            <div class="hiw-icon">📲</div>
+            <div class="hiw-title">Customer taps "Book a Table"</div>
+            <div class="hiw-desc">WhatsApp opens with a pre-filled message — name, contact, date, time, and pax already templated in.</div>
+          </div>
+          <div class="hiw-arrow">→</div>
+          <div class="hiw-step">
+            <div class="hiw-num">2</div>
+            <div class="hiw-icon">🤖</div>
+            <div class="hiw-title">Smart Agent receives &amp; checks</div>
+            <div class="hiw-desc">The system parses the message and cross-checks the requested date &amp; time against the restaurant's Google Calendar in real time.</div>
+          </div>
+          <div class="hiw-arrow">→</div>
+          <div class="hiw-step">
+            <div class="hiw-num">3</div>
+            <div class="hiw-icon">✅</div>
+            <div class="hiw-title">Instant reply — confirmed or alternatives</div>
+            <div class="hiw-desc">If the slot is free, booking is confirmed immediately. If taken, the agent suggests the next earlier <em>and</em> next later available slot.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pre-filled message template + WA preview (side by side) -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:0.75rem">Customer's Pre-filled Message</div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem">When customer taps the booking button on the website, WhatsApp opens with this template already filled in — they just swap in their details and hit send.</p>
+          <div class="wa-template-preview">
+            Hi! I'd like to book a table at <span class="field">Restaurant Kian Ong</span>.<br><br>
+            Name: <span class="field">[Your Name]</span><br>
+            Contact: <span class="field">[Your Number]</span><br>
+            Date: <span class="field">[DD/MM/YYYY]</span><br>
+            Time: <span class="field">[HH:MM am/pm]</span><br>
+            Pax: <span class="field">[No. of Guests]</span>
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div class="card-title" style="margin-bottom:0.75rem;width:100%">Live on Customer's Phone</div>
+          <div class="wa-phone">
+            <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+            <div class="wa-msgs">
+              <div class="wa-msg out">
+                Hi! I'd like to book a table at Restaurant Kian Ong.<br><br>
+                Name: Sarah Tan<br>
+                Contact: 016-789 0123<br>
+                Date: 01/06/2026<br>
+                Time: 7:00pm<br>
+                Pax: 2
+                <div class="wa-msg-time">2:14pm</div>
+              </div>
+              <div class="wa-typing">Checking availability…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mock chat scenarios -->
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem">Agent Responses — Two Scenarios</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+
+        <!-- Scenario A: Slot available -->
+        <div class="card">
+          <div class="scenario-label scenario-ok">✅ Slot Available</div>
+          <div class="wa-phone" style="max-width:100%">
+            <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+            <div class="wa-msgs">
+              <div class="wa-msg out">
+                Hi! I'd like to book a table at Restaurant Kian Ong.<br><br>
+                Name: Sarah Tan<br>
+                Contact: 016-789 0123<br>
+                Date: 01/06/2026<br>
+                Time: 7:00pm<br>
+                Pax: 2
+                <div class="wa-msg-time">2:14pm</div>
+              </div>
+              <div class="wa-msg in">
+                Hi Sarah! 😊 Great news — <b>1 Jun at 7:00pm</b> is available!<br><br>
+                Your booking is confirmed:<br>
+                📅 01 June 2026 · 7:00pm<br>
+                👥 2 guests<br>
+                📍 No. 12, Jalan Ampang, 50450 Kuala Lumpur<br><br>
+                See you soon! Reply here if you need to make changes.
+                <div class="wa-msg-time">2:14pm ✓✓</div>
+                <div class="wa-template-badge">🤖 Smart Booking Agent</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario B: Slot taken → alternatives -->
+        <div class="card">
+          <div class="scenario-label scenario-alt">🔄 Slot Taken — Alternatives Offered</div>
+          <div class="wa-phone" style="max-width:100%">
+            <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+            <div class="wa-msgs">
+              <div class="wa-msg out">
+                Hi! I'd like to book a table at Restaurant Kian Ong.<br><br>
+                Name: Ahmad Faisal<br>
+                Contact: 012-345 6789<br>
+                Date: 30/05/2026<br>
+                Time: 7:30pm<br>
+                Pax: 4
+                <div class="wa-msg-time">11:02am</div>
+              </div>
+              <div class="wa-msg in">
+                Hi Ahmad! I checked — <b>30 May at 7:30pm</b> is unfortunately fully booked 😔<br><br>
+                Here are the closest available slots:<br>
+                ⬅️ <b>Earlier:</b> 7:00pm ✅<br>
+                ➡️ <b>Later:</b> 8:00pm ✅<br><br>
+                Just reply with your preferred time and I'll confirm right away!
+                <div class="wa-msg-time">11:02am ✓✓</div>
+                <div class="wa-template-badge">🤖 Smart Booking Agent</div>
+              </div>
+              <div class="wa-msg out">7:00pm please!<div class="wa-msg-time">11:04am</div></div>
+              <div class="wa-msg in">
+                Done! Your table is confirmed 🎉<br><br>
+                📅 30 May 2026 · 7:00pm<br>
+                👥 4 guests<br>
+                📍 Restaurant Kian Ong, Kuala Lumpur<br><br>
+                See you soon, Ahmad! 🍖
+                <div class="wa-msg-time">11:04am ✓✓</div>
+                <div class="wa-template-badge">🤖 Smart Booking Agent</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ WHATSAPP -->
+    <div class="panel" id="panel-whatsapp">
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.25rem">These WhatsApp messages are sent automatically using Meta-approved Business Templates. No manual sending required.</p>
+      <div class="wa-flow">
+
+        <div class="wa-trigger">
+          <div class="wa-trigger-label trigger-booking">Trigger: Booking confirmed by Smart Agent</div>
+          <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem">Template: <code>booking_confirmation_v2</code></div>
+              <div style="font-size:0.85rem;line-height:1.7;background:var(--bg);padding:0.75rem;border-radius:6px;border:1px solid var(--border)">
+                Hi <b>{{customer_name}}</b> 👋<br>
+                Your table at <b>Restaurant Kian Ong</b> is confirmed!<br><br>
+                📅 {{date}}<br>
+                🕐 {{time}}<br>
+                👥 {{pax}} guest(s)<br>
+                📍 No. 12, Jalan Ampang, 50450 Kuala Lumpur<br><br>
+                Reply to this message if you need to make any changes.
+              </div>
+            </div>
+            <div class="wa-phone">
+              <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+              <div class="wa-msgs">
+                <div class="wa-msg out">Hi Amirul! 👋 Your table at Restaurant Kian Ong is confirmed!<br>📅 28 May 2026 · 12:00pm · 4 guests<br>📍 58 Jalan PJU 1A/42A<div class="wa-msg-time">11:03 ✓✓</div><div class="wa-template-badge">✓ Approved Template</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">↓ 1 hour before booking time</div>
+
+        <div class="wa-trigger">
+          <div class="wa-trigger-label trigger-reminder">Trigger: 1 hour before booking</div>
+          <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem">Template: <code>booking_reminder_1h</code></div>
+              <div style="font-size:0.85rem;line-height:1.7;background:var(--bg);padding:0.75rem;border-radius:6px;border:1px solid var(--border)">
+                Hey <b>{{customer_name}}</b>! 🍖<br>
+                Just a reminder — your table at <b>Restaurant Kian Ong</b> is in <b>1 hour</b>.<br><br>
+                📍 No. 12, Jalan Ampang, 50450 Kuala Lumpur<br><br>
+                We're looking forward to seeing you!
+              </div>
+            </div>
+            <div class="wa-phone">
+              <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+              <div class="wa-msgs">
+                <div class="wa-msg out">Hey Amirul! 🍖 Your table is in 1 hour. See you at 58 Jalan PJU 1A/42A!<div class="wa-msg-time">11:00 ✓✓</div><div class="wa-template-badge">✓ Approved Template</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">↓ Owner marks visit as complete → sent at 8:00pm</div>
+
+        <div class="wa-trigger">
+          <div class="wa-trigger-label trigger-thankyou">Trigger: Owner marks visit complete → 8:00pm</div>
+          <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem">Template: <code>thankyou_review_direct</code></div>
+              <div style="font-size:0.85rem;line-height:1.7;background:var(--bg);padding:0.75rem;border-radius:6px;border:1px solid var(--border)">
+                Hi <b>{{customer_name}}</b>! 😊<br>
+                Thank you for dining at <b>Restaurant Kian Ong</b> today — we hope it was a great experience!<br><br>
+                If you enjoyed your visit, leaving us a Google review would mean the world to us 🙏<br><br>
+                ⭐ <b>{{google_review_link}}</b><br><br>
+                Just tap the link — it takes less than a minute!
+              </div>
+              <div style="margin-top:0.75rem;background:var(--accent-dim);border-radius:6px;padding:0.6rem 0.75rem;font-size:0.78rem;color:var(--accent)">
+                💡 <b>Direct link</b> — opens Google Reviews page for Restaurant Kian Ong. Customer taps Post themselves. We never post on their behalf.
+              </div>
+            </div>
+            <div class="wa-phone">
+              <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+              <div class="wa-msgs">
+                <div class="wa-msg out">Hi Amirul! 😊 Thank you for dining at Restaurant Kian Ong today!<br><br>Leave us a Google review — it takes less than a minute:<br>⭐ g.page/r/restaurantkianong/review<div class="wa-msg-time">20:00 ✓✓</div><div class="wa-template-badge">✓ Approved Template</div></div>
+                <div class="wa-msg in">Tomahawk was amazing 🔥 Just left a review!<div class="wa-msg-time">20:18</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ REVIEWS -->
+    <div class="panel" id="panel-reviews">
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.25rem">Mark each completed visit below. The system will automatically send a WhatsApp message at <strong>8:00pm</strong> with a direct link to Restaurant Kian Ong's Google review page.</p>
+
+      <!-- Mark as dined table -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="section-header" style="margin-bottom:1rem">
+          <h2>Today's Visits — 28 May 2026</h2>
+          <span style="font-size:0.78rem;color:var(--muted)">Mark completed visits to trigger the 8pm review message</span>
+        </div>
+        <table>
+          <thead><tr><th>Time</th><th>Guest</th><th>Pax</th><th>Phone</th><th>Status</th><th>Review Request</th></tr></thead>
+          <tbody id="dined-tbody">
+            <tr>
+              <td>12:00pm</td><td>Amirul Hakim</td><td>4</td><td>012-345 6789</td>
+              <td><span class="badge badge-green">Dined ✓</span></td>
+              <td><span class="badge badge-blue">📲 Sending at 8pm</span></td>
+            </tr>
+            <tr>
+              <td>12:30pm</td><td>Sarah Tan</td><td>2</td><td>016-789 0123</td>
+              <td><span class="badge badge-green">Dined ✓</span></td>
+              <td><span class="badge badge-blue">📲 Sending at 8pm</span></td>
+            </tr>
+            <tr id="row-raj">
+              <td>1:00pm</td><td>Raj Kumar</td><td>6</td><td>011-234 5678</td>
+              <td><span class="badge badge-yellow">Upcoming</span></td>
+              <td><button class="mark-dined-btn" id="btn-raj" onclick="markDined('raj')">Mark as Dined</button></td>
+            </tr>
+            <tr id="row-fatin">
+              <td>7:00pm</td><td>Fatin Nadhira</td><td>3</td><td>013-456 7890</td>
+              <td><span class="badge badge-yellow">Upcoming</span></td>
+              <td><button class="mark-dined-btn" id="btn-fatin" onclick="markDined('fatin')">Mark as Dined</button></td>
+            </tr>
+            <tr id="row-marcus">
+              <td>7:30pm</td><td>Marcus Lim</td><td>5</td><td>017-890 1234</td>
+              <td><span class="badge badge-yellow">Upcoming</span></td>
+              <td><button class="mark-dined-btn" id="btn-marcus" onclick="markDined('marcus')">Mark as Dined</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 8pm message preview -->
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem">8:00pm Review Message Preview</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:0.75rem">Message Template</div>
+          <div style="font-size:0.85rem;line-height:1.7;background:var(--bg);padding:0.75rem;border-radius:6px;border:1px solid var(--border)">
+            Hi <b>[Customer Name]</b>! 😊<br>
+            Thank you for dining at <b>Restaurant Kian Ong</b> today — we hope it was a wonderful experience!<br><br>
+            If you enjoyed your visit, a Google review would mean the world to us 🙏<br><br>
+            ⭐ <b>[google_review_link]</b><br><br>
+            Just tap the link — it takes less than a minute!
+          </div>
+          <div style="margin-top:0.75rem;font-size:0.78rem;color:var(--muted);padding:0.6rem 0.75rem;background:var(--accent-dim);border-radius:6px">
+            📌 The link goes directly to Restaurant Kian Ong's Google Reviews page. Customers tap ⭐ and write their review — no Q&amp;A form, no pre-fill.
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;align-items:center">
+          <div class="card-title" style="margin-bottom:0.75rem;width:100%">Customer Receives</div>
+          <div class="wa-phone" style="max-width:100%">
+            <div class="wa-phone-header"><div class="avatar">RK</div> Restaurant Kian Ong</div>
+            <div class="wa-msgs">
+              <div class="wa-msg out">
+                Hi Amirul! 😊 Thank you for dining at Restaurant Kian Ong today — we hope it was a wonderful experience!<br><br>
+                Leave us a Google review — it takes less than a minute:<br>
+                ⭐ g.page/r/restaurantkianong/review
+                <div class="wa-msg-time">20:00 ✓✓</div>
+                <div class="wa-template-badge">✓ Approved Template</div>
+              </div>
+              <div class="wa-msg in">Just left a review! Tomahawk was 🔥<div class="wa-msg-time">20:22</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ CUSTOMERS -->
+    <div class="panel" id="panel-customers">
+      <div class="customer-actions">
+        <input class="search-input" placeholder="Search by name or phone…" onkeyup="filterCustomers(this.value)" />
+        <button class="topbar-btn" onclick="alert('Export to CSV — live feature')">Export CSV</button>
+      </div>
+      <div class="card">
+        <table id="customer-table">
+          <thead><tr><th>Name</th><th>Phone</th><th>Visits</th><th>Last Visit</th><th>Est. Spend</th><th>Tag</th></tr></thead>
+          <tbody id="customer-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ REPORTS -->
+    <div class="panel" id="panel-reports">
+      <div style="margin-bottom:0.5rem;color:var(--muted);font-size:0.85rem">Reporting period: <strong>May 2026</strong></div>
+      <div class="metrics-row">
+        <div class="metric-chip"><div class="val">1,240</div><div class="lbl">Website Visits</div><div class="chg chg-up">↑ 18%</div></div>
+        <div class="metric-chip"><div class="val">312</div><div class="lbl">Booking Page Clicks</div><div class="chg chg-up">↑ 24%</div></div>
+        <div class="metric-chip"><div class="val">38</div><div class="lbl">Bookings Made</div><div class="chg chg-up">↑ 12%</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div class="card">
+          <div class="card-title">Bookings by Month</div>
+          <div class="chart-bar-wrap" id="chart-bookings"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Website Visits by Month</div>
+          <div class="chart-bar-wrap" id="chart-visits"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.75rem">Top Tables by Booking Day</div>
+        <table>
+          <thead><tr><th>Day</th><th>Avg Bookings</th><th>Peak Time</th></tr></thead>
+          <tbody>
+            <tr><td>Friday</td><td>8.2</td><td>7:30pm</td></tr>
+            <tr><td>Saturday</td><td>10.5</td><td>7:00pm</td></tr>
+            <tr><td>Sunday</td><td>7.8</td><td>12:30pm</td></tr>
+            <tr><td>Wednesday</td><td>4.1</td><td>1:00pm</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── NAV ─────────────────────────────────────────────────────────────────
+const panels = {
+  dashboard:{title:'Dashboard'},
+  bookings:{title:'Bookings'},
+  whatsapp:{title:'WhatsApp Automations'},
+  reviews:{title:'Review Requests'},
+  customers:{title:'Customer Database',action:'+ Add Customer',actionFn:()=>alert('Add customer — live feature')},
+  reports:{title:'Monthly Report',action:'Download PDF',actionFn:()=>alert('PDF export — live feature')},
+};
+
+document.querySelectorAll('.sb-item').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('active'));
+    el.classList.add('active');
+    const p = el.dataset.panel;
+    document.querySelectorAll('.panel').forEach(pan=>pan.classList.remove('active'));
+    document.getElementById('panel-'+p).classList.add('active');
+    document.getElementById('topbar-title').textContent = panels[p].title;
+    const btn = document.getElementById('topbar-action');
+    const sec = document.getElementById('topbar-secondary');
+    if(panels[p].action){btn.textContent=panels[p].action;btn.style.display='';btn.onclick=panels[p].actionFn;}
+    else{btn.style.display='none';}
+    sec.style.display='none';
+  });
+});
+
+// ── MARK AS DINED ────────────────────────────────────────────────────────
+function markDined(id){
+  const btn = document.getElementById('btn-'+id);
+  if(!btn || btn.classList.contains('dined')) return;
+  btn.classList.add('dined');
+  btn.textContent = 'Marked ✓';
+  btn.disabled = true;
+  // Update the status cell
+  const row = document.getElementById('row-'+id);
+  if(row){
+    row.cells[4].innerHTML = '<span class="badge badge-green">Dined ✓</span>';
+    row.cells[5].innerHTML = '<span class="badge badge-blue">📲 Sending at 8pm</span>';
+  }
+}
+
+// ── CUSTOMERS ────────────────────────────────────────────────────────────
+const customers=[
+  {name:'Amirul Hakim',phone:'012-345 6789',visits:7,last:'26 May 2026',spend:'RM 840',tag:'Regular'},
+  {name:'Sarah Tan',phone:'016-789 0123',visits:3,last:'22 May 2026',spend:'RM 290',tag:'Regular'},
+  {name:'Raj Kumar',phone:'011-234 5678',visits:1,last:'28 May 2026',spend:'RM 135',tag:'New'},
+  {name:'Fatin Nadhira',phone:'013-456 7890',visits:12,last:'25 May 2026',spend:'RM 1,680',tag:'VIP'},
+  {name:'Marcus Lim',phone:'017-890 1234',visits:5,last:'20 May 2026',spend:'RM 590',tag:'Regular'},
+  {name:'Nurul Ain',phone:'019-012 3456',visits:2,last:'15 May 2026',spend:'RM 220',tag:'Regular'},
+  {name:'David Wong',phone:'012-678 9012',visits:18,last:'27 May 2026',spend:'RM 2,340',tag:'VIP'},
+  {name:'Priya Suresh',phone:'016-234 5678',visits:1,last:'10 May 2026',spend:'RM 98',tag:'New'},
+];
+function tagClass(t){return t==='VIP'?'badge-yellow':t==='New'?'badge-blue':'badge-grey';}
+function renderCustomers(list){
+  document.getElementById('customer-tbody').innerHTML=list.map(c=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.visits}</td><td>${c.last}</td><td>${c.spend}</td><td><span class="badge ${tagClass(c.tag)}">${c.tag}</span></td></tr>`).join('');
+}
+renderCustomers(customers);
+function filterCustomers(q){
+  renderCustomers(customers.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q)));
+}
+
+// ── CHARTS ───────────────────────────────────────────────────────────────
+function renderBarChart(id,labels,data,max){
+  const wrap=document.getElementById(id);
+  wrap.innerHTML=data.map((v,i)=>`
+    <div class="chart-bar-col">
+      <div class="chart-val">${v}</div>
+      <div class="chart-bar" style="height:${Math.round((v/max)*100)}px" title="${labels[i]}: ${v}"></div>
+      <div class="chart-label">${labels[i]}</div>
+    </div>`).join('');
+}
+const months=['Dec','Jan','Feb','Mar','Apr','May'];
+renderBarChart('chart-bookings',months,[18,22,19,28,34,38],45);
+renderBarChart('chart-visits',months,[620,710,680,890,1050,1240],1400);
+</script>
+</body>
+</html>
